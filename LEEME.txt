@@ -1,4 +1,7 @@
-FGX Trading Monitor v1.13.3 (app móvil)
+FGX Trading Monitor v1.13.4 (app móvil)
+
+NOVEDADES v1.13.4
+- Copiador > Resumen: «Últimas copias cerradas» enseña todas las cerradas de hoy (mínimo las 8 últimas).
 
 NOVEDADES v1.13.3
 - Arreglo: en Copiador > Avisos la antigüedad salía como «1247317535 d» (y también «Última copia»); ahora sale «hace 5 min», «hace 2 h», etc.

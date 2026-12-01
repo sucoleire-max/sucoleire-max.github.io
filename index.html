@@ -248,7 +248,7 @@ h1.pt{font-family:var(--wide);font-weight:400;font-size:15px;letter-spacing:.14e
 /* FGX Trading Monitor · v1.0.1 · SOLO LECTURA (Drive readonly)
    Lectura de CSV al estilo FGX Strategy Library: cabecera por nombre, orden por cierre, BOM,
    identificación de estrategia por nombre o comentario, SQX con fecha en el nombre. */
-var VERSION = '1.13.3';
+var VERSION = '1.13.4';
 var CLIENT_ID = '40558411875-ga9v8q1ado8g37fd3r1abbj79p41ervh.apps.googleusercontent.com';
 var SCOPES = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file';   /* lectura + escribir SOLO el archivo de portafolios que crea la propia app */
 
@@ -2317,8 +2317,8 @@ function vCopRes() {
   });
   var opn = L.filter(function (o) { return !o.tClose; }).sort(function (a, b) { return (b.tOpen || 0) - (a.tOpen || 0); });
   if (opn.length) h += '<div class="sec">Abiertas ahora · ' + opn.length + '</div><div class="card">' + opn.map(function (o) { return copRow(o, false); }).join('') + '</div>';
-  var tl = L.filter(function (o) { return o.tClose; }).sort(function (a, b) { return b.tClose - a.tClose; }).slice(0, 8);
-  h += '<div class="sec">Últimas copias cerradas</div>' + (tl.length ? '<div class="card">' + tl.map(function (o) { return copRow(o, false); }).join('') + '</div>' : '<div class="note">Sin copias en este periodo.</div>');
+  var cls = L.filter(function (o) { return o.tClose; }).sort(function (a, b) { return b.tClose - a.tClose; }), nHoy = cls.filter(function (o) { return sameDay(o.tClose, new Date()); }).length, tl = cls.slice(0, Math.max(8, nHoy));
+  h += '<div class="sec">Últimas copias cerradas' + (nHoy ? ' · hoy ' + nHoy : '') + '</div>' + (tl.length ? '<div class="card">' + tl.map(function (o) { return copRow(o, false); }).join('') + '</div>' : '<div class="note">Sin copias en este periodo.</div>');
   return h;
 }
 function vCopCos() {
