@@ -1,4 +1,10 @@
-FGX Trading Monitor v1.13.1 (app móvil)
+FGX Trading Monitor v1.13.3 (app móvil)
+
+NOVEDADES v1.13.3
+- Arreglo: en Copiador > Avisos la antigüedad salía como «1247317535 d» (y también «Última copia»); ahora sale «hace 5 min», «hace 2 h», etc.
+
+NOVEDADES v1.13.2
+- Copiador > Resumen: nueva sección «Abiertas ahora» con TODAS las copias abiertas (antes solo salían las 8 más recientes y las abiertas más antiguas quedaban fuera). «Últimas copias» pasa a mostrar las 8 últimas cerradas.
 
 NOVEDADES v1.13.1
 - Arreglo: los números de Balance, Hoy y Max DD ya no se cortan en móviles estrechos.

@@ -248,7 +248,7 @@ h1.pt{font-family:var(--wide);font-weight:400;font-size:15px;letter-spacing:.14e
 /* FGX Trading Monitor · v1.0.1 · SOLO LECTURA (Drive readonly)
    Lectura de CSV al estilo FGX Strategy Library: cabecera por nombre, orden por cierre, BOM,
    identificación de estrategia por nombre o comentario, SQX con fecha en el nombre. */
-var VERSION = '1.13.1';
+var VERSION = '1.13.3';
 var CLIENT_ID = '40558411875-ga9v8q1ado8g37fd3r1abbj79p41ervh.apps.googleusercontent.com';
 var SCOPES = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file';   /* lectura + escribir SOLO el archivo de portafolios que crea la propia app */
 
@@ -2223,17 +2223,17 @@ function copOps() { return D.cop.ops.filter(function (o) { return copSel(o) && c
 function copHbMin() { return Math.max(2, +ls('tm_cop_hb', '4') || 4); }
 function copHbOff() { return ls('tm_cop_hboff', '0') === '1'; }
 function copHbAge(ch, who) { var h = ((D.cop || {}).hb || {})[ch + '|' + who]; if (!h || !h.t || !h.m || !D.cop.live) return null; return Math.max(0, (Date.now() - h.m) / 60000); }
-function copAgo(m) { return m < 90 ? Math.round(m) + ' min' : m < 2880 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d'; }
+function copAgoMin(m) { return m < 90 ? Math.round(m) + ' min' : m < 2880 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d'; }
 function copMotherSt(ch) {
   if (copHbOff()) return null; var h = ((D.cop || {}).hb || {})[ch + '|master']; if (!h || !h.t) return null; var a = copHbAge(ch, 'master'); if (a == null) return null;
-  if (h.st === 'STOP') return ['er', 'Madre parada hace ' + copAgo(a)];
-  return a > copHbMin() ? ['er', 'Madre sin datos hace ' + copAgo(a)] : null;
+  if (h.st === 'STOP') return ['er', 'Madre parada hace ' + copAgoMin(a)];
+  return a > copHbMin() ? ['er', 'Madre sin datos hace ' + copAgoMin(a)] : null;
 }
 function copRxStatus(r) {
   if (!copHbOff()) {
     var ms = copMotherSt(r.ch); if (ms) return ms;
     var h = ((D.cop || {}).hb || {})[r.ch + '|' + r.login];
-    if (h && h.t) { var a = copHbAge(r.ch, r.login); if (a != null) { if (h.st === 'STOP') return ['er', 'Terminal cerrada hace ' + copAgo(a)]; if (a > copHbMin()) return ['er', 'Sin latido hace ' + copAgo(a)]; } }
+    if (h && h.t) { var a = copHbAge(r.ch, r.login); if (a != null) { if (h.st === 'STOP') return ['er', 'Terminal cerrada hace ' + copAgoMin(a)]; if (a > copHbMin()) return ['er', 'Sin latido hace ' + copAgoMin(a)]; } }
   }
   var c = D.cop, evs = c.ev.filter(function (e) { return (!S.copCh || e.ch === S.copCh) && (e.who === r.login || e.key.indexOf('DOWN_' + r.login + '_') === 0 || e.key.indexOf('UP_' + r.login + '_') === 0); });
   var du = evs.filter(function (e) { return /^(DOWN|UP)_/.test(e.key); }).sort(function (a, b) { return b.t2 - a.t2; })[0];
@@ -2315,8 +2315,10 @@ function vCopRes() {
       h += '<div class="card ' + (st[0] === 'er' ? 'cdown' : st[0] === 'wa' ? 'cwarn' : '') + '"><div class="row" style="align-items:center"><div style="min-width:0"><div class="nm">' + esc(r.name) + '</div><div class="lbl" style="margin-top:3px;' + (st[0] === 'er' ? 'color:var(--red)' : st[0] === 'wa' ? 'color:var(--gold)' : '') + '">' + st[1] + '</div></div><div style="text-align:right"><div class="big" style="font-size:20px">' + (b2 != null ? '$ ' + fmt(b2) : '<span class="d" style="font-size:13px">' + esc(r.login) + '</span>') + '</div><div class="mono ' + cl(today) + '" style="font-size:11px">hoy ' + sgn(today, 0) + '</div></div></div><div class="chips">' + chip(op + ' abiertas') + chip(lo.length + ' copias') + chip('retraso ' + (d2.length ? Math.round(copAvg(d2)) + ' ms' : '—')) + chip('riesgo igual ' + (rr.length ? Math.round(rr.filter(copSame).length / rr.length * 100) + '%' : '—')) + '</div></div>';
     });
   });
-  var tl = L.slice().sort(function (a, b) { return (b.tClose || b.tOpen) - (a.tClose || a.tOpen); }).slice(0, 8);
-  h += '<div class="sec">Últimas copias</div>' + (tl.length ? '<div class="card">' + tl.map(function (o) { return copRow(o, false); }).join('') + '</div>' : '<div class="note">Sin copias en este periodo.</div>');
+  var opn = L.filter(function (o) { return !o.tClose; }).sort(function (a, b) { return (b.tOpen || 0) - (a.tOpen || 0); });
+  if (opn.length) h += '<div class="sec">Abiertas ahora · ' + opn.length + '</div><div class="card">' + opn.map(function (o) { return copRow(o, false); }).join('') + '</div>';
+  var tl = L.filter(function (o) { return o.tClose; }).sort(function (a, b) { return b.tClose - a.tClose; }).slice(0, 8);
+  h += '<div class="sec">Últimas copias cerradas</div>' + (tl.length ? '<div class="card">' + tl.map(function (o) { return copRow(o, false); }).join('') + '</div>' : '<div class="note">Sin copias en este periodo.</div>');
   return h;
 }
 function vCopCos() {
