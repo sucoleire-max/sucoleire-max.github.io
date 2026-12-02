@@ -248,7 +248,7 @@ h1.pt{font-family:var(--wide);font-weight:400;font-size:15px;letter-spacing:.14e
 /* FGX Trading Monitor · v1.0.1 · SOLO LECTURA (Drive readonly)
    Lectura de CSV al estilo FGX Strategy Library: cabecera por nombre, orden por cierre, BOM,
    identificación de estrategia por nombre o comentario, SQX con fecha en el nombre. */
-var VERSION = '1.13.4';
+var VERSION = '1.13.5';
 var CLIENT_ID = '40558411875-ga9v8q1ado8g37fd3r1abbj79p41ervh.apps.googleusercontent.com';
 var SCOPES = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file';   /* lectura + escribir SOLO el archivo de portafolios que crea la propia app */
 
@@ -2219,6 +2219,7 @@ function copRecvs() {
   return Object.keys(o).map(function (k) { return o[k]; }).filter(function (r) { return !S.copCh || r.ch === S.copCh; }).sort(function (a, b) { return (a.ch + a.name).localeCompare(b.ch + b.name, 'es', { numeric: true }); });
 }
 function copChannels() { var c = D.cop, s = {}; Object.keys(c.mothers || {}).forEach(function (k) { s[k] = 1; }); c.ops.forEach(function (o) { s[o.ch] = 1; }); Object.keys(c.names || {}).forEach(function (k) { s[k.split('|')[0]] = 1; }); return Object.keys(s).sort(function (a, b) { return (+a - +b) || (a < b ? -1 : 1); }); }
+function copOpenAll() { return D.cop.ops.filter(function (o) { return copSel(o) && !o.tClose; }); }
 function copOps() { return D.cop.ops.filter(function (o) { return copSel(o) && copRangeOk(o.tClose || o.tOpen); }); }
 function copHbMin() { return Math.max(2, +ls('tm_cop_hb', '4') || 4); }
 function copHbOff() { return ls('tm_cop_hboff', '0') === '1'; }
@@ -2295,7 +2296,7 @@ function copRow(o, detail) {
 }
 function vCopRes() {
   var c = D.cop, h = copFilters(false) + '<div class="fil"><button data-a="copHb" data-k="' + enc('x') + '">💓 Rojo a los ' + copHbMin() + ' min sin latido</button><button class="' + (copHbOff() ? 'on' : '') + '" data-a="copHbOff" data-k="' + enc('x') + '">' + (copHbOff() ? '🔕 Silenciado' : '🔔 Silenciar') + '</button></div>', L = copOps(), dl = L.map(function (o) { return o.delay; }).filter(function (v) { return v != null && v > 0; }), cs = L.map(copCost).filter(function (v) { return v != null; });
-  var rk = L.filter(function (o) { return o.riskM > 0; }), same = rk.length ? rk.filter(copSame).length / rk.length * 100 : null, open = L.filter(function (o) { return !o.tClose; }).length;
+  var rk = L.filter(function (o) { return o.riskM > 0; }), same = rk.length ? rk.filter(copSame).length / rk.length * 100 : null, open = copOpenAll().length;
   var avs = c.ev.filter(function (e) { return (!S.copCh || e.ch === S.copCh) && e.sev !== 'I' && copEvOpen(e); }), cost = cs.length ? cs.reduce(function (s, v) { return s + v; }, 0) : null, ad = copAvg(dl);
   h += '<div class="grid2">' + copCard('Copias · periodo', L.length, '', open + ' abiertas ahora' + (L.filter(function (o) { return !o.tClose && copMother(o); }).length ? ' · ⚠ ' + L.filter(function (o) { return !o.tClose && copMother(o); }).length + ' con la madre cerrada' : '') + (L.filter(function (o) { return o.nodata; }).length ? ' · ' + L.filter(function (o) { return o.nodata; }).length + ' sin datos' : '')) + copCard('Retraso medio', dl.length ? Math.round(ad) + ' ms' : '—', dl.length && ad < 300 ? 'g' : '', dl.length ? 'máx ' + Math.round(Math.max.apply(null, dl)) + ' ms' : '') +
     copCard('Riesgo igual', same == null ? '—' : fmt(same, 1) + '%', same == null ? '' : same >= 95 ? 'g' : 'r', rk.length ? (rk.length - rk.filter(copSame).length) + ' con desvío' : '') + copCard('Avisos sin ver', avs.length, avs.length ? 'r' : 'g', avs.filter(function (e) { return e.sev === 'E'; }).length + ' críticos') + '</div>';
@@ -2315,7 +2316,7 @@ function vCopRes() {
       h += '<div class="card ' + (st[0] === 'er' ? 'cdown' : st[0] === 'wa' ? 'cwarn' : '') + '"><div class="row" style="align-items:center"><div style="min-width:0"><div class="nm">' + esc(r.name) + '</div><div class="lbl" style="margin-top:3px;' + (st[0] === 'er' ? 'color:var(--red)' : st[0] === 'wa' ? 'color:var(--gold)' : '') + '">' + st[1] + '</div></div><div style="text-align:right"><div class="big" style="font-size:20px">' + (b2 != null ? '$ ' + fmt(b2) : '<span class="d" style="font-size:13px">' + esc(r.login) + '</span>') + '</div><div class="mono ' + cl(today) + '" style="font-size:11px">hoy ' + sgn(today, 0) + '</div></div></div><div class="chips">' + chip(op + ' abiertas') + chip(lo.length + ' copias') + chip('retraso ' + (d2.length ? Math.round(copAvg(d2)) + ' ms' : '—')) + chip('riesgo igual ' + (rr.length ? Math.round(rr.filter(copSame).length / rr.length * 100) + '%' : '—')) + '</div></div>';
     });
   });
-  var opn = L.filter(function (o) { return !o.tClose; }).sort(function (a, b) { return (b.tOpen || 0) - (a.tOpen || 0); });
+  var opn = copOpenAll().sort(function (a, b) { return (b.tOpen || 0) - (a.tOpen || 0); });
   if (opn.length) h += '<div class="sec">Abiertas ahora · ' + opn.length + '</div><div class="card">' + opn.map(function (o) { return copRow(o, false); }).join('') + '</div>';
   var cls = L.filter(function (o) { return o.tClose; }).sort(function (a, b) { return b.tClose - a.tClose; }), nHoy = cls.filter(function (o) { return sameDay(o.tClose, new Date()); }).length, tl = cls.slice(0, Math.max(8, nHoy));
   h += '<div class="sec">Últimas copias cerradas' + (nHoy ? ' · hoy ' + nHoy : '') + '</div>' + (tl.length ? '<div class="card">' + tl.map(function (o) { return copRow(o, false); }).join('') + '</div>' : '<div class="note">Sin copias en este periodo.</div>');
