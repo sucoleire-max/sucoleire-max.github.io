@@ -248,7 +248,7 @@ h1.pt{font-family:var(--wide);font-weight:400;font-size:15px;letter-spacing:.14e
 /* FGX Trading Monitor · v1.0.1 · SOLO LECTURA (Drive readonly)
    Lectura de CSV al estilo FGX Strategy Library: cabecera por nombre, orden por cierre, BOM,
    identificación de estrategia por nombre o comentario, SQX con fecha en el nombre. */
-var VERSION = '1.13.5';
+var VERSION = '1.13.6';
 var CLIENT_ID = '40558411875-ga9v8q1ado8g37fd3r1abbj79p41ervh.apps.googleusercontent.com';
 var SCOPES = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file';   /* lectura + escribir SOLO el archivo de portafolios que crea la propia app */
 
@@ -2104,7 +2104,7 @@ function parseEvFile(res, name, txt, mt) {
     if (p[0] === 'HB') { hb.st = p[2] === 'STOP' ? 'STOP' : 'RUN'; hb.t = +p[1] || 0; return; }
     if (p[0] === 'FGXEV' && p.length >= 4) { res.names[m[1] + '|' + m[2]] = p.slice(3).join('|'); if (m[2] === 'master') res.mothers[m[1]] = { ch: m[1], login: p[2], name: p.slice(3).join('|') }; return; }
     if (p[0] !== 'EV' || p.length < 8) return;
-    res.ev.push({ ch: m[1], who: m[2], key: p[1], sev: p[2], cnt: +p[3] || 1, t1: evDate(+p[4]), t2: evDate(+p[5]), tg: +p[6] || 0, txt: p.slice(7).join('|') });
+    res.ev.push({ ch: m[1], who: m[2], key: p[1], sev: /lotes incoherentes/i.test(p.slice(7).join('|')) ? 'I' : p[2], cnt: +p[3] || 1, t1: evDate(+p[4]), t2: evDate(+p[5]), tg: +p[6] || 0, txt: p.slice(7).join('|') });
   });
 }
 function parseHistFile(txt, ch) {

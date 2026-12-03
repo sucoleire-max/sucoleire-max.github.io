@@ -1,4 +1,7 @@
-FGX Trading Monitor v1.13.5 (app móvil)
+FGX Trading Monitor v1.13.6 (app móvil)
+
+NOVEDADES v1.13.6
+- Copiador: el aviso «Lotes incoherentes» (proteccion de lotes del receptor v1.15+) pasa a ser informativo: no cuenta en «Avisos sin ver» ni en el globo rojo.
 
 NOVEDADES v1.13.5
 - Copiador > Resumen: «Abiertas ahora» ya no depende del filtro de periodo: salen todas las copias abiertas aunque se abrieran ayer o antes.
