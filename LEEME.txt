@@ -1,4 +1,16 @@
-FGX Trading Monitor v1.13.6 (app móvil)
+FGX Trading Monitor v1.13.9 (app móvil)
+
+NOVEDADES v1.13.9
+- «Días sin operar» (cuentas, EAs, fondeadas y exámenes) ahora cuenta DÍAS DE CALENDARIO: última operación hoy = 0, ayer = 1, anteayer = 2… (antes eran bloques de 24 h exactas y una operación de ayer por la tarde aún salía como «hoy»).
+- Sustituye index.html y sw.js (caché fgx-tm-v28). Incluye lo de la v1.13.8.
+
+(anterior) NOVEDADES v1.13.8
+- Arreglo: EAs con número de copia al final en el nombre (p. ej. «WF_FASTTERHMA _5_17_193_1») se leían como 17_193_1 y no salían en ninguna demo ni enlazaban con la Librería. Ahora se reconocen como 5_17_193, igual que en la Library.
+- Sustituye index.html y sw.js (caché fgx-tm-v27).
+
+(anterior) NOVEDADES v1.13.7
+- Cuentas > Mensual (pestaña antes «Mensual EAs»): nueva tarjeta dorada «Cuenta entera» arriba del todo con el mensual de TODA la cuenta (suma de todos los EAs) en $ y en % sobre el balance inicial. Vale para MT4 y MT5, demo y VPS real. Debajo siguen las tarjetas de cada EA igual que antes.
+- Sustituye index.html y sw.js (caché fgx-tm-v26).
 
 NOVEDADES v1.13.6
 - Copiador: el aviso «Lotes incoherentes» (proteccion de lotes del receptor v1.15+) pasa a ser informativo: no cuenta en «Avisos sin ver» ni en el globo rojo.

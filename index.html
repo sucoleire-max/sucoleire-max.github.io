@@ -144,6 +144,10 @@ h1.pt{font-family:var(--wide);font-weight:400;font-size:15px;letter-spacing:.14e
 
 /* meses */
 .yr{display:flex;justify-content:space-between;padding:6px 10px;margin:8px 0 4px;border-radius:8px;background:rgba(24,180,255,.07);border:1px solid rgba(24,180,255,.18);font-size:10px;font-weight:700;color:var(--blue);letter-spacing:.1em}
+.mc .mp{font-size:9px;font-family:var(--mono);opacity:.85;margin-top:1px}
+.card.macc{border-color:rgba(230,184,74,.55);box-shadow:0 0 22px rgba(230,184,74,.12);background:linear-gradient(160deg,rgba(40,32,14,.55),rgba(8,14,26,.9) 55%)}
+.macc .mct{font-weight:700;font-size:15px;color:#f3d98a}.macc .mtt{font-weight:700;font-size:15px;text-align:right}.macc .mtt small{display:block;font-size:10px;font-weight:500;opacity:.85}
+.macc .yr{background:rgba(230,184,74,.08);border-color:rgba(230,184,74,.3);color:var(--gold)}
 .mcells{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .mc{border-radius:9px;border:1px solid var(--line);background:var(--bg3);padding:7px 4px;text-align:center}
 .mc .ml{font-size:9px;color:var(--dimmer);margin-bottom:2px}.mc .mv{font-size:11px;font-weight:600;font-family:var(--mono)}
@@ -248,7 +252,7 @@ h1.pt{font-family:var(--wide);font-weight:400;font-size:15px;letter-spacing:.14e
 /* FGX Trading Monitor · v1.0.1 · SOLO LECTURA (Drive readonly)
    Lectura de CSV al estilo FGX Strategy Library: cabecera por nombre, orden por cierre, BOM,
    identificación de estrategia por nombre o comentario, SQX con fecha en el nombre. */
-var VERSION = '1.13.6';
+var VERSION = '1.13.9';
 var CLIENT_ID = '40558411875-ga9v8q1ado8g37fd3r1abbj79p41ervh.apps.googleusercontent.com';
 var SCOPES = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file';   /* lectura + escribir SOLO el archivo de portafolios que crea la propia app */
 
@@ -294,6 +298,23 @@ function sidOf(s) {
   var all = s.match(/\d{1,4}_\d{1,4}_\d{1,4}/g);
   return all && all.length ? all[all.length - 1] : null;
 }
+/* nombres con número de copia: «..._5_17_193_1» = EA 5_17_193 copia 1 (igual que la Library): candidatos = 3 últimos números o, si hay 4 o más, los 3 anteriores al último */
+function sidCands(s) {
+  s = String(s || '').replace(/\[[^\]]*\]\s*$/, '').replace(/[.\s_\-]+$/, '').trim();
+  var mm = /(\d+(?:[_ .\-]\d+)+)\s*$/.exec(s); if (!mm) return null;
+  var g = mm[1].split(/[_ .\-]/); if (g.length < 4) return null;
+  return [g.slice(-3), g.slice(-4, -1)];
+}
+function pickSid(t, known) {
+  var cs = t.cands;
+  if (cs && cs.length > 1) {
+    var a = cs[0].join('_'), b = cs[1].join('_');
+    if (known && known[b]) return b;
+    if (known && known[a]) return a;
+    if (cs[0][2].length === 1 && cs[0][1].length >= 3) return b;
+  }
+  return resolveSid(t.sid, known);
+}
 /* el comentario de MT4 se corta a 31 caracteres: "1_27_5" puede ser 1_27_595 (solo si hay una única opción) */
 function resolveSid(sid, known) {
   if (!sid || !known || known[sid]) return sid;
@@ -333,7 +354,7 @@ function parseAccount(txt, file, src) {
     var comment = I.cm >= 0 ? (c[I.cm] || '') : '';
     var ea = c[I.ea] || comment || ('EA_' + (c[I.magic] || '?'));
     var pnl = (parseFloat(c[I.pnl]) || 0) + (I.com >= 0 ? parseFloat(c[I.com]) || 0 : 0) + (I.swap >= 0 ? parseFloat(c[I.swap]) || 0 : 0);
-    trades.push({ ticket: I.tk >= 0 ? (c[I.tk] || '') : '', ea: ea, sid: sidOf(ea) || sidOf(comment), magic: c[I.magic] || '', symbol: c[I.sym] || '', type: (c[I.type] || '').toUpperCase(), open: open, close: close, lots: parseFloat(c[I.lots]) || 0, pnl: pnl });
+    trades.push({ ticket: I.tk >= 0 ? (c[I.tk] || '') : '', ea: ea, sid: sidOf(ea) || sidOf(comment), cands: sidCands(ea), magic: c[I.magic] || '', symbol: c[I.sym] || '', type: (c[I.type] || '').toUpperCase(), open: open, close: close, lots: parseFloat(c[I.lots]) || 0, pnl: pnl });
   }
   trades.sort(function (a, b) { return a.close - b.close; });   /* igual que la Library: orden por cierre */
   acc.trades = trades;
@@ -361,10 +382,10 @@ function calc(trades) {
 function buildEAs(acc, known) {
   var g = {}, order = [];
   acc.trades.forEach(function (t) {
-    var sid = resolveSid(t.sid, known), key = sid || t.ea;
+    var sid = pickSid(t, known), key = sid || t.ea;
     if (!g[key]) {
       var nm = cleanName(t.ea);
-      if (sid) nm = nm.replace(/(\d{1,4})[_ ](\d{1,4})[_ ](\d{1,4})\s*$/, sid);   /* nombre cortado por MT4 -> id completo */
+      if (sid) { var n4 = /(\d{1,4})[_ ](\d{1,4})[_ ](\d{1,4})[_ ](\d{1,4})\s*$/.exec(nm); if (n4 && t.cands && t.cands.length > 1 && n4[1] + '_' + n4[2] + '_' + n4[3] === sid) nm = nm.replace(/(\d{1,4})[_ ](\d{1,4})[_ ](\d{1,4})[_ ](\d{1,4})\s*$/, sid); else nm = nm.replace(/(\d{1,4})[_ ](\d{1,4})[_ ](\d{1,4})\s*$/, sid); }   /* nombre cortado por MT4 -> id completo */
       g[key] = { key: key, sid: sid, name: nm, symbol: t.symbol, raw: [] }; order.push(key);
     }
     g[key].raw.push(t);
@@ -376,7 +397,9 @@ function dayPnl(trades, day) { return trades.reduce(function (s, t) { return sam
 /* «sin operar» solo avisa de EAs que operaban hace poco y se pararon (no de los que llevan meses o años parados, ni de grupos sueltos del historial) */
 var ALERT_MAX = 60;
 function idleAlert(e) { var d = idle(e); return d > ALERT_DAYS && d <= ALERT_MAX; }
-function idle(e) { return e.last ? Math.floor((Date.now() - e.last) / 86400000) : 9999; }
+/* días de CALENDARIO desde una fecha: última operación hoy = 0, ayer = 1, anteayer = 2… */
+function calDays(ts) { var n = new Date(), d = new Date(ts); return Math.max(0, Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5)); }
+function idle(e) { return e.last ? calDays(e.last) : 9999; }
 
 /* ---------- cuentas fondeadas sin operar: aviso naranja a los 20 días y rojo a los 25 (configurable) ---------- */
 var FOND_W = parseInt(ls('tm_fond_w', '')) || 20, FOND_R = parseInt(ls('tm_fond_r', '')) || 25, FOND_SKIP = ls('tm_fond_skip', '');
@@ -394,7 +417,7 @@ function fondInfo(a) {
   for (var i = 0; i < skip.length; i++) if (nm.indexOf(skip[i]) >= 0) return null;
   var last = 0; a.trades.forEach(function (t) { var c = t.close ? +t.close : 0, o = t.open ? +t.open : 0; if (c > last) last = c; if (o > last) last = o; });
   if (!last) return null;
-  var days = Math.max(0, Math.floor((Date.now() - last) / 86400000));
+  var days = calDays(last);
   var W = kind === 'exam' ? EXAM_W : FOND_W, R = kind === 'exam' ? EXAM_R : FOND_R;
   return { days: days, last: new Date(last), kind: kind, lvl: days >= R ? 2 : days >= W ? 1 : 0 };
 }
@@ -870,7 +893,7 @@ function vAccounts(src) {
     }
   }
   var today = new Date(), net = 0, day = 0, nEA = 0, nIdle = 0;
-  accs.forEach(function (a) { net += a.net; day += dayPnl(a.trades, today); nEA += a.eas.length; a._idle = a.last ? Math.floor((Date.now() - a.last) / 86400000) : 0; if (a._idle > ALERT_DAYS) nIdle++; });
+  accs.forEach(function (a) { net += a.net; day += dayPnl(a.trades, today); nEA += a.eas.length; a._idle = a.last ? calDays(a.last) : 0; if (a._idle > ALERT_DAYS) nIdle++; });
   var h = '<h1 class="pt">' + title + '</h1>' + noteHtml() + vtop + fondBanner(accs);
   var nToday = 0; accs.forEach(function (a) { a.trades.forEach(function (t) { if (sameDay(t.close, today)) nToday++; }); });
   h += '<div class="card hero' + (day < 0 ? ' neg' : '') + '"><div class="lbl">P&amp;L total de hoy</div><div class="big ' + cl(day) + '" style="font-size:36px;margin:5px 0 2px;text-shadow:0 0 26px ' + (day < 0 ? 'rgba(255,93,120,.4)' : 'rgba(46,230,160,.4)') + '">' + money(day, 2) + '</div>' +
@@ -905,7 +928,7 @@ function opsHtml(trades, withEA) {
 function vAcc(e) {
   var a = accBy(e.id); if (!a) return backBar('Cuenta', '') + emptyHtml('❓', 'Cuenta no encontrada', 'Vuelve atrás y actualiza.');
   var h = backBar(a.name, (a.number ? 'Cuenta ' + esc(a.number) + ' · ' : '') + a.eas.length + ' EAs · ' + a.n + ' trades', a.color) +
-    segHtml([['rend', 'Rendimiento'], ['mens', 'Mensual EAs'], ['ops', 'Operaciones']], e.tab, 'accTab') + fondBanner([a], true);
+    segHtml([['rend', 'Rendimiento'], ['mens', 'Mensual'], ['ops', 'Operaciones']], e.tab, 'accTab') + fondBanner([a], true);
   if (e.tab === 'rend') {
     var d = dayPnl(a.trades, new Date());
     h += '<div class="card hero' + (a.net < 0 ? ' neg' : '') + '"><div class="row" style="align-items:center"><div class="lbl">Equity (P&amp;L acumulado)</div>' + chip(a.n + ' trades', 'b') + '</div><div class="big ' + cl(a.net) + '" style="font-size:32px;margin:4px 0 8px">' + money(a.net) + '</div>' + chartHtml(equity(a.trades), a.net < 0 ? '#ff5d78' : '#2ee6a0', span(a.trades)) + '</div>' +
@@ -935,11 +958,28 @@ function monthsBlock(byMonth, allMonths) {
     }).join('') + '</div>';
   }).join('');
 }
+/* Mensual de la CUENTA ENTERA: suma de todos los EAs de la cuenta, en $ y en % sobre el balance inicial */
+function accMonthCard(a, months) {
+  var bm = {}; a.eas.forEach(function (x) { Object.keys(x.byMonth).forEach(function (m) { bm[m] = (bm[m] || 0) + x.byMonth[m]; }); });
+  var tot = Object.keys(bm).reduce(function (s, k) { return s + bm[k]; }, 0);
+  var base = (a.balance != null && isFinite(a.balance)) ? a.balance - tot : 0, hasP = base > 0;
+  var pc = function (v) { return hasP ? (v >= 0 ? '+' : '-') + (Math.abs(v) / base * 100).toFixed(1).replace('.', ',') + '%' : ''; };
+  var years = {}; months.forEach(function (m) { var y = m.split('-')[0]; (years[y] = years[y] || []).push(m); });
+  var body = Object.keys(years).sort().map(function (yr) {
+    var yt = years[yr].reduce(function (s, m) { return s + (bm[m] || 0); }, 0);
+    return '<div class="yr"><span>' + yr + '</span><span class="' + cl(yt) + '">' + money(yt) + (hasP ? ' · ' + pc(yt) : '') + '</span></div><div class="mcells">' + years[yr].map(function (m) {
+      var v = bm[m], p = m.split('-'), l = MES[+p[1] - 1] + ' ' + p[0].slice(2);
+      return v == null ? '<div class="mc"><div class="ml">' + l + '</div><div class="mv d">—</div></div>' : '<div class="mc"><div class="ml">' + l + '</div><div class="mv ' + cl(v) + '">' + (v >= 0 ? '+' : '') + Math.round(v) + '</div>' + (hasP ? '<div class="mp ' + cl(v) + '">' + pc(v) + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+  }).join('');
+  return '<div class="card macc"><div class="row" style="align-items:center;margin-bottom:4px"><div class="mct">📊 Cuenta entera</div><div class="mono ' + cl(tot) + ' mtt">' + money(tot) + (hasP ? '<small>' + pc(tot) + '</small>' : '') + '</div></div>' + body +
+    '<div class="d" style="font-size:10px;margin-top:10px">Suma de todos los EAs de la cuenta · incluye los EAs que ya no están' + (hasP ? ' · % sobre el balance inicial' : '') + '</div></div>';
+}
 function mensualEAs(a) {
   var all = {}; a.eas.forEach(function (x) { Object.keys(x.byMonth).forEach(function (m) { all[m] = 1; }); });
   var months = Object.keys(all).sort();
   if (!months.length) return emptyHtml('📅', 'Sin datos mensuales', '');
-  return a.eas.map(function (x) {
+  return accMonthCard(a, months) + a.eas.map(function (x) {
     var tot = Object.keys(x.byMonth).reduce(function (s, k) { return s + x.byMonth[k]; }, 0);
     return '<div class="card" style="padding:12px"><div class="row" style="align-items:center;margin-bottom:4px"><div>' + eaBadge(x) + '<div style="margin-top:4px">' + eaTags(x, a) + '</div></div><span class="mono ' + cl(tot) + '" style="font-weight:600">' + money(tot) + '</span></div>' + monthsBlock(x.byMonth, months) + '</div>';
   }).join('');
@@ -1920,7 +1960,7 @@ function vSid(e) {
     h += '<div class="grid3" style="margin:0">' + mBox('Trades', m.n, 'b') + mBox('Win rate', (m.wr * 100).toFixed(1).replace('.', ',') + '%', m.wr >= .5 ? 'g' : 'r') + mBox('Prof. factor', pf, 'p') +
       mBox('Max DD', '-$' + fmt(m.maxdd), 'r') + mBox('Ret/DD', m.rdd.toFixed(2).replace('.', ','), 'a');
     if (e.src === 'demo') {
-      var di = m.last ? Math.floor((Date.now() - m.last) / 86400000) : 9999;
+      var di = m.last ? calDays(m.last) : 9999;
       h += mBox('Días sin op.', di > 9000 ? '—' : di, di > ALERT_DAYS ? 'r' : 'g') + mBox('Largos', m.buys, 'g') + mBox('Cortos', m.sells, 'r') + mBox('Racha actual', m.curTradeStreak + ' ✗', m.curTradeStreak ? 'r' : 'g');
     } else {
       h += mBox('Racha máx.', sq.maxStreak + ' ✗', 'r') + mBox('Racha media', sq.avgStreak.toFixed(1).replace('.', ','), 'a') + mBox('Meses neg. máx.', sq.maxMonthStreak, 'r') + mBox('Desde', trades.length ? trades[0].close.getFullYear() : '—', 'b');
