@@ -57,6 +57,22 @@ button{font-family:inherit;color:inherit}
 @keyframes glowg{0%,100%{box-shadow:0 0 14px rgba(46,230,160,.08)}50%{box-shadow:0 0 34px rgba(46,230,160,.3)}}
 @keyframes glowr{0%,100%{box-shadow:0 0 14px rgba(255,93,120,.08)}50%{box-shadow:0 0 34px rgba(255,93,120,.28)}}
 @keyframes lineflow{0%{background-position:-100% 0}100%{background-position:200% 0}}
+/* ===== Inicio (v1.14.0) ===== */
+.hlogo{position:relative;display:flex;justify-content:center;padding:14px 0 24px}
+.hbig img{height:104px}
+.hline{position:absolute;left:14%;right:14%;bottom:8px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#18b4ff,#8fe6ff,#18b4ff,transparent);background-size:200% 100%;animation:lineflow 3.5s linear infinite;box-shadow:0 0 14px 2px rgba(24,180,255,.65)}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hc{position:relative;border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(14,26,46,.92),rgba(6,12,24,.88));padding:14px;overflow:hidden;min-width:0;cursor:pointer}
+.hc::before{content:"";position:absolute;inset:0 0 auto 0;height:60px;background:radial-gradient(120% 100% at 0% 0%,rgba(24,180,255,.2),transparent 72%);pointer-events:none}
+.hc.wide{grid-column:1/3}
+.hk{font-family:var(--mono);font-size:9px;letter-spacing:.13em;color:var(--dim);text-transform:uppercase;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hv{font-family:var(--mono);font-weight:700;font-size:20px;margin:5px 0 3px;white-space:nowrap;position:relative;color:#fff}
+.hv.g{color:var(--green)}.hv.r{color:var(--red)}.hv.am{color:#ffb02e}
+.hs{font-size:10.5px;color:var(--dim);position:relative;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hc.hdy.g{border-color:rgba(46,230,160,.4);animation:glowg 4s ease-in-out infinite}
+.hc.hdy.r{border-color:rgba(255,93,120,.45);animation:glowr 4s ease-in-out infinite}
+.hc.hok{border-color:rgba(46,230,160,.35)}.hc.hbad{border-color:rgba(255,93,120,.55)}.hc.hwarn{border-color:rgba(255,176,46,.5)}
+
 
 /* ===== contenido ===== */
 .content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 24px}
@@ -236,11 +252,11 @@ h1.pt{font-family:var(--wide);font-weight:400;font-size:15px;letter-spacing:.14e
   </header>
   <main class="content" id="content"></main>
   <nav class="nav" id="nav">
-    <div class="it on" data-tab="cuentas"><i>☁</i>Cuentas<span class="cbadge" id="fondBadgeV" hidden></span></div>
+    <div class="it on" data-tab="inicio"><i>🏠</i>Inicio</div>
+    <div class="it" data-tab="cuentas"><i>☁</i>Cuentas<span class="cbadge" id="fondBadgeV" hidden></span></div>
     <div class="it" data-tab="demo"><i>🖥</i>Demo<span class="cbadge" id="fondBadgeD" hidden></span></div>
     <div class="it" data-tab="lib"><i>📚</i>Librería</div>
     <div class="it" data-tab="port"><i>🧩</i>Portafolios</div>
-    <div class="it" data-tab="fond"><i>🏦</i>Fondeos</div>
     <div class="it" data-tab="cop"><i>🔁</i>Copiador<span class="cbadge" id="copBadge" hidden></span></div>
     <div class="it" data-tab="mas"><i>☰</i>Más</div>
   </nav>
@@ -252,7 +268,7 @@ h1.pt{font-family:var(--wide);font-weight:400;font-size:15px;letter-spacing:.14e
 /* FGX Trading Monitor · v1.0.1 · SOLO LECTURA (Drive readonly)
    Lectura de CSV al estilo FGX Strategy Library: cabecera por nombre, orden por cierre, BOM,
    identificación de estrategia por nombre o comentario, SQX con fecha en el nombre. */
-var VERSION = '1.13.10';
+var VERSION = '1.14.0';
 var CLIENT_ID = '40558411875-ga9v8q1ado8g37fd3r1abbj79p41ervh.apps.googleusercontent.com';
 var SCOPES = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file';   /* lectura + escribir SOLO el archivo de portafolios que crea la propia app */
 
@@ -420,24 +436,25 @@ function normS(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u0
 function fdate(d) { return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); }
 function fondInfo(a) {
   if (!a || !a.trades || !a.trades.length) return null;
-  var nm = normS(a.name), kind = nm.indexOf('fondead') >= 0 ? 'fund' : examKind(nm) ? 'exam' : ''; if (!kind) return null;
+  var nm = normS(a.name), vps = a.src === 'vps', kind = nm.indexOf('fondead') >= 0 ? 'fund' : examKind(nm) ? 'exam' : (vps ? 'vps' : ''); if (!kind) return null;
   var skip = FOND_SKIP.split(',').map(function (x) { return normS(x).trim(); }).filter(Boolean);
   for (var i = 0; i < skip.length; i++) if (nm.indexOf(skip[i]) >= 0) return null;
   var last = 0; a.trades.forEach(function (t) { var c = t.close ? +t.close : 0, o = t.open ? +t.open : 0; if (c > last) last = c; if (o > last) last = o; });
   if (!last) return null;
   var days = calDays(last);
-  var W = kind === 'exam' ? EXAM_W : FOND_W, R = kind === 'exam' ? EXAM_R : FOND_R;
+  // Cuentas VPS (todas): ámbar a los 10 días y rojo a los 17. Fondeadas/examen de las demos: los límites de Ajustes.
+  var W = vps ? 10 : kind === 'exam' ? EXAM_W : FOND_W, R = vps ? 17 : kind === 'exam' ? EXAM_R : FOND_R;
   return { days: days, last: new Date(last), kind: kind, lvl: days >= R ? 2 : days >= W ? 1 : 0 };
 }
 function fondList(accs) { var o = []; (accs || D.vps.concat(D.demo)).forEach(function (a) { var f = fondInfo(a); if (f) o.push({ a: a, f: f }); }); return o.sort(function (x, y) { return y.f.days - x.f.days; }); }
 function fondChip(a) {
-  var f = fondInfo(a); if (!f) return '';
+  var f = fondInfo(a); if (!f || f.kind === 'vps') return '';
   return chip((f.lvl === 2 ? '🔴' : f.lvl === 1 ? '🟠' : f.kind === 'exam' ? '📝' : '🏦') + (f.kind === 'exam' ? ' Examen · ' : ' Fondeada · ') + (f.lvl ? (f.days === 1 ? '1 día' : f.days + ' días') + ' sin operar' : (f.days === 0 ? 'operó hoy' : 'operó hace ' + f.days + ' d')), f.lvl === 2 ? 'r' : f.lvl === 1 ? 'a' : 'g');
 }
 function fondBanner(accs, noGo) {
   return fondList(accs).filter(function (x) { return x.f.lvl > 0; }).map(function (x) {
     var red = x.f.lvl === 2;
-    return '<div class="card' + (noGo ? '' : ' click') + '"' + (noGo ? '' : ' data-a="acc" data-k="' + enc(x.a.id) + '"') + ' style="border-color:' + (red ? 'rgba(255,93,120,.55)' : 'rgba(255,176,46,.5)') + ';background:' + (red ? 'rgba(255,93,120,.09)' : 'rgba(255,176,46,.09)') + '"><div class="row" style="align-items:center"><div style="min-width:0"><div class="nm" style="color:' + (red ? 'var(--red)' : '#ffb02e') + '">' + (red ? '🔴 ' : '🟠 ') + esc(x.a.name) + '</div><div class="d" style="font-size:11.5px;margin-top:3px">' + (x.f.kind === 'exam' ? 'Examen' : 'Fondeada') + ' · ' + (x.f.days === 1 ? '1 día' : x.f.days + ' días') + ' sin operar · última operación ' + fdate(x.f.last) + (x.f.kind === 'exam' ? '. Si no operas, el examen no avanza.' : '. Las empresas suelen dar de baja la cuenta a los 30 días.') + '</div></div>' + (noGo ? '' : '<span style="font-size:20px;color:var(--dim)">›</span>') + '</div></div>';
+    return '<div class="card' + (noGo ? '' : ' click') + '"' + (noGo ? '' : ' data-a="acc" data-k="' + enc(x.a.id) + '"') + ' style="border-color:' + (red ? 'rgba(255,93,120,.55)' : 'rgba(255,176,46,.5)') + ';background:' + (red ? 'rgba(255,93,120,.09)' : 'rgba(255,176,46,.09)') + '"><div class="row" style="align-items:center"><div style="min-width:0"><div class="nm" style="color:' + (red ? 'var(--red)' : '#ffb02e') + '">' + (red ? '🔴 ' : '🟠 ') + esc(x.a.name) + '</div><div class="d" style="font-size:11.5px;margin-top:3px">' + (x.f.kind === 'exam' ? 'Examen' : x.f.kind === 'vps' ? 'Cuenta' : 'Fondeada') + ' · ' + (x.f.days === 1 ? '1 día' : x.f.days + ' días') + ' sin operar · última operación ' + fdate(x.f.last) + (x.f.kind === 'exam' ? '. Si no operas, el examen no avanza.' : x.f.kind === 'vps' ? '.' : '. Las empresas suelen dar de baja la cuenta a los 30 días.') + '</div></div>' + (noGo ? '' : '<span style="font-size:20px;color:var(--dim)">›</span>') + '</div></div>';
   }).join('');
 }
 function fondBadges() {
@@ -483,7 +500,7 @@ function sqxIdFromName(name) {
 
 /* ---------- Google Drive (solo lectura) ---------- */
 var D = { vps: [], demo: [], sqx: {}, lib: { files: {}, meta: {}, imgs: {}, snaps: {} }, warn: [], updated: null, fromCache: false, sqxFiles: 0, libPorts: [] };
-var S = { vp: ls('tm_vps_view', 'all'), dp: ls('tm_demo_plat', 'mt4'), vEdit: false, tab: 'cuentas', stack: [], pfSrc: 'demo', pfMode: 'man', pick: {}, pkF: {}, pkQ: '', delArm: '', pfNote: '', libQ: '', libF: 'all', libOpen: {}, rachaView: 'cuentas', rankFilter: 'global', opsDay: null, loading: false, live: 'load', prog: '' };
+var S = { vp: ls('tm_vps_view', 'all'), dp: ls('tm_demo_plat', 'mt4'), vEdit: false, tab: 'inicio', stack: [], pfSrc: 'demo', pfMode: 'man', pick: {}, pkF: {}, pkQ: '', delArm: '', pfNote: '', libQ: '', libF: 'all', libOpen: {}, rachaView: 'cuentas', rankFilter: 'global', opsDay: null, loading: false, live: 'load', prog: '' };
 function authErr() { var e = new Error('Sesión caducada'); e.auth = true; return e; }
 function tokenOk() { return !!token && (!tokenExp || Date.now() < tokenExp - 30000); }
 async function dget(url) {
@@ -758,7 +775,7 @@ window.addEventListener('popstate', function (ev) { var d = (ev.state && ev.stat
 function goTab(t) {
   if (S.tab === t && !S.stack.length) { document.getElementById('content').scrollTo(0, 0); return; }
   S.tab = t; S.stack = []; S.opsDay = null; history.replaceState({ d: 0 }, '');
-  var hl = (t === 'rachas' || t === 'ranking' || t === 'ajustes' || t === 'favs') ? 'mas' : t;
+  var hl = (t === 'rachas' || t === 'ranking' || t === 'ajustes' || t === 'favs' || t === 'fond') ? 'mas' : t;
   document.querySelectorAll('#nav .it').forEach(function (n) { n.classList.toggle('on', n.dataset.tab === hl); });
   render();
 }
@@ -1855,8 +1872,49 @@ function vPick(e) {
 }
 
 /* ---------- Más ---------- */
+/* ---------- Inicio ---------- */
+function hTile(k, v, sub, cls, extra, go, wide) {
+  return '<div class="hc' + (wide ? ' wide' : '') + (extra ? ' ' + extra : '') + '" data-a="hgo" data-k="' + enc(go) + '"><div class="hk">' + k + '</div><div class="hv ' + (cls || '') + '">' + v + '</div><div class="hs">' + sub + '</div></div>';
+}
+function hSum(accs, today) { var tot = 0, d = 0; accs.forEach(function (a) { tot += a.net; d += dayPnl(a.trades, today); }); return { tot: tot, day: d }; }
+function hPair(name, accs, today, go) {
+  var s = hSum(accs, today), n = accs.length, sub = n + (n === 1 ? ' cuenta' : ' cuentas'), dc = !n || Math.abs(s.day) < 0.5 ? '' : cl(s.day);
+  return hTile(name + ' · total', n ? money(s.tot) : '—', sub, n ? cl(s.tot) : '', '', go) +
+    hTile('Hoy · ' + name, n ? money(s.day) : '—', sub, dc, dc ? 'hdy ' + dc : '', go);
+}
+function vInicio() {
+  var today = new Date(), mt4 = D.demo.filter(function (a) { return a.plat !== 'mt5'; }), mt5 = D.demo.filter(function (a) { return a.plat === 'mt5'; });
+  var h = noteHtml() + '<div class="hlogo"><span class="lw hbig"><img src="logo.png" alt="FGX Digital"><span class="sh"></span></span><div class="hline"></div></div><div class="hgrid">';
+  h += hPair('Cuentas VPS', D.vps, today, ['cuentas']) + hPair('Demo MT4', mt4, today, ['demo', 'mt4']) + hPair('Demo MT5', mt5, today, ['demo', 'mt5']);
+  // Fondeadas: todas las cuentas VPS con el contador de días sin operar (ámbar 10 · rojo 17)
+  var fl = fondList(D.vps), bad = fl.filter(function (x) { return x.f.lvl > 0; }), red = bad.some(function (x) { return x.f.lvl === 2; }), fv, fs, fc = '', fx = '';
+  if (!fl.length) { fv = '—'; fs = 'sin cuentas que vigilar'; }
+  else if (bad.length) { fv = bad.length + (bad.length === 1 ? ' aviso' : ' avisos'); fs = bad.slice(0, 2).map(function (x) { return esc(x.a.name) + ' · ' + x.f.days + 'd'; }).join(' · ') + (bad.length > 2 ? ' …' : ''); fc = red ? 'r' : 'am'; fx = red ? 'hbad' : 'hwarn'; }
+  else { fv = '✔ Al día'; fs = fl.length + ' vigiladas · la más parada ' + fl[0].f.days + ' d'; fc = 'g'; fx = 'hok'; }
+  h += hTile('Fondeadas', fv, fs, fc, fx, ['cuentas']);
+  var nl = Object.keys(D.lib.meta).filter(function (id) { return D.sqx[id]; }).length;
+  h += hTile('Librería', nl, 'estrategias guardadas', '', '', ['lib']);
+  // Copiador: estado de madres y receptores
+  var cv = '—', cs = 'sin datos', cc = '', cx = '';
+  try {
+    var c = D.cop;
+    if (c && (c.files || (c.ops && c.ops.length) || (c.ev && c.ev.length))) {
+      var sv = S.copCh; S.copCh = '';
+      try {
+        var rs = copRecvs(), chs = copChannels(), er = 0, wa = 0;
+        rs.forEach(function (r) { var st = copRxStatus(r); if (st[0] === 'er') er++; else if (st[0] === 'wa') wa++; });
+        cs = chs.length + (chs.length === 1 ? ' madre' : ' madres') + ' · ' + rs.length + (rs.length === 1 ? ' receptor' : ' receptores');
+        if (er) { cv = er + ' con fallo'; cc = 'r'; cx = 'hbad'; }
+        else if (wa) { cv = 'Avisos'; cc = 'am'; cx = 'hwarn'; }
+        else { cv = '● Copiando'; cc = 'g'; cx = 'hok'; }
+      } finally { S.copCh = sv; }
+    }
+  } catch (e) { console.error(e); }
+  h += hTile('Copiador', cv, cs, cc, cx, ['cop'], true);
+  return h + '</div>';
+}
 function vMas() {
-  var it = [['favs', '⭐', 'Favoritos', 'Tus EAs favoritos y sus métricas'], ['rachas', '🎯', 'Rachas', 'Racha actual de cada EA frente a su máximo en SQX'], ['ranking', '🏆', 'Ranking', 'Todos los EAs ordenados por beneficio'], ['ajustes', '⚙', 'Ajustes', 'Carpetas de Drive, alertas y estado de la lectura']];
+  var it = [['fond', '🏦', 'Fondeos', 'Simulador de fondeos mes a mes'], ['favs', '⭐', 'Favoritos', 'Tus EAs favoritos y sus métricas'], ['rachas', '🎯', 'Rachas', 'Racha actual de cada EA frente a su máximo en SQX'], ['ranking', '🏆', 'Ranking', 'Todos los EAs ordenados por beneficio'], ['ajustes', '⚙', 'Ajustes', 'Carpetas de Drive, alertas y estado de la lectura']];
   return '<h1 class="pt">Más</h1>' + it.map(function (i) { return '<div class="card click" data-a="goT" data-k="' + enc(i[0]) + '"><div class="row" style="align-items:center"><div><div class="nm">' + i[1] + ' ' + i[2] + '</div><div class="lbl" style="margin-top:3px;text-transform:none;letter-spacing:.04em">' + i[3] + '</div></div><span class="d" style="font-size:20px">›</span></div></div>'; }).join('');
 }
 
@@ -2479,9 +2537,9 @@ function render() {
   CH = [];
   try {
     if (top) h = top.t === 'acc' ? vAcc(top) : top.t === 'ea' ? vEA(top) : top.t === 'sid' ? vSid(top) : top.t === 'pf' ? vPort(top) : top.t === 'pick' ? vPick(top) : top.t === 'fav' ? vFavDetail(top) : vRachaAcc(top);
-    else h = S.tab === 'cuentas' ? vAccounts('vps') : S.tab === 'demo' ? vAccounts('demo') : S.tab === 'lib' ? vLibreria() : S.tab === 'port' ? vPorts() : S.tab === 'fond' ? vFond() : S.tab === 'cop' ? vCop() : S.tab === 'mas' ? vMas() : S.tab === 'rachas' ? vRachas() : S.tab === 'favs' ? vFavs() : S.tab === 'ranking' ? vRanking() : vAjustes();
+    else h = S.tab === 'inicio' ? vInicio() : S.tab === 'cuentas' ? vAccounts('vps') : S.tab === 'demo' ? vAccounts('demo') : S.tab === 'lib' ? vLibreria() : S.tab === 'port' ? vPorts() : S.tab === 'fond' ? vFond() : S.tab === 'cop' ? vCop() : S.tab === 'mas' ? vMas() : S.tab === 'rachas' ? vRachas() : S.tab === 'favs' ? vFavs() : S.tab === 'ranking' ? vRanking() : vAjustes();
   } catch (err) { console.error(err); h = emptyHtml('⚠️', 'Algo falló al mostrar esta pantalla', esc(err.message), '<button class="btn pri" data-a="back">Volver</button>'); }
-  var id = viewId(); el.innerHTML = h; drawCharts(); loadImgs(); copBadge(); fondBadges();
+  var hb = document.querySelector('.top .lw'); if (hb) hb.style.visibility = (S.tab === 'inicio' && !top) ? 'hidden' : ''; var id = viewId(); el.innerHTML = h; drawCharts(); loadImgs(); copBadge(); fondBadges();
   el.scrollTop = scrollMem[id] || 0;
 }
 document.getElementById('content').addEventListener('scroll', function () { scrollMem[viewId()] = this.scrollTop; }, { passive: true });
@@ -2574,6 +2632,7 @@ var ACT = {
   pkF: function (k) { var f = JSON.parse(k); S.pkF[f] = !S.pkF[f]; render(); },
   pkGo: function () { var t = S.stack[S.stack.length - 1], p = pfBy(t.pid); if (!p) return; Object.keys(S.pick).forEach(function (id) { if (S.pick[id] && p.ids.indexOf(id) < 0) { p.ids.push(id); p.risk[id] = p.base; } }); S.pick = {}; pfTouch(p); pop(); },
   goT: function (k) { goTab(JSON.parse(k)); },
+  hgo: function (k) { var p = JSON.parse(k); if (p[1]) { S.dp = p[1]; S.vEdit = false; lsSet('tm_demo_plat', S.dp); } goTab(p[0]); },
   libT: function (k) { var p = JSON.parse(k); S.libOpen[p] = !S.libOpen[p]; render(); },
   libF: function (k) { S.libF = JSON.parse(k); render(); },
   srcSet: function (k) { var t = S.stack[S.stack.length - 1]; if (t && t.t === 'sid') { t.src = JSON.parse(k); if (t.tab === 'ops' && t.src === 'sqx') t.tab = 'stats'; S.opsDay = null; render(); } },

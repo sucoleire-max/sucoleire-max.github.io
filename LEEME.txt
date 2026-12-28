@@ -1,6 +1,15 @@
-FGX Trading Monitor v1.13.10 (app móvil)
+FGX Trading Monitor v1.14.0 (app móvil)
 
-NOVEDADES v1.13.10
+NOVEDADES v1.14.0
+- NUEVA PANTALLA DE INICIO (primera pestaña de abajo, la que se abre al entrar): logo FGX DIGITAL grande con su brillo y línea luminosa, y tarjetas: Cuentas VPS, Demo MT4 y Demo MT5 (total a la izquierda y P&L de hoy a la derecha), Fondeadas (todas las cuentas VPS, ámbar desde 10 días y rojo desde 17), Librería y Copiador. Al tocar una tarjeta te lleva a su pestaña.
+- Fondeos pasa a la pestaña «Más» para hacer sitio a Inicio.
+- Sustituye index.html y sw.js (caché fgx-tm-v31). Incluye lo de la v1.13.11.
+
+(anterior) NOVEDADES v1.13.11
+- Cuentas (VPS): el aviso de arriba y la burbuja de la pestaña vigilan ahora TODAS las cuentas VPS con el contador nuevo: naranja desde 10 días sin operar y rojo desde 17 (días de calendario). Las fondeadas y los exámenes de las demos siguen con sus límites de Ajustes.
+- Sustituye index.html y sw.js (caché fgx-tm-v30). Incluye lo de la v1.13.10.
+
+(anterior) NOVEDADES v1.13.10
 - Cuentas VPS: cada tarjeta lleva ahora una etiqueta «🕒 Operó hoy / X días sin operar · última dd/mm hh:mm». Verde hasta 9 días, ámbar desde 10 y rojo desde 17 (días de calendario).
 - Sustituye index.html y sw.js (caché fgx-tm-v29). Incluye lo de la v1.13.9.
 
