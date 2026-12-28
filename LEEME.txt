@@ -1,6 +1,10 @@
-FGX Trading Monitor v1.13.9 (app móvil)
+FGX Trading Monitor v1.13.10 (app móvil)
 
-NOVEDADES v1.13.9
+NOVEDADES v1.13.10
+- Cuentas VPS: cada tarjeta lleva ahora una etiqueta «🕒 Operó hoy / X días sin operar · última dd/mm hh:mm». Verde hasta 9 días, ámbar desde 10 y rojo desde 17 (días de calendario).
+- Sustituye index.html y sw.js (caché fgx-tm-v29). Incluye lo de la v1.13.9.
+
+(anterior) NOVEDADES v1.13.9
 - «Días sin operar» (cuentas, EAs, fondeadas y exámenes) ahora cuenta DÍAS DE CALENDARIO: última operación hoy = 0, ayer = 1, anteayer = 2… (antes eran bloques de 24 h exactas y una operación de ayer por la tarde aún salía como «hoy»).
 - Sustituye index.html y sw.js (caché fgx-tm-v28). Incluye lo de la v1.13.8.
 

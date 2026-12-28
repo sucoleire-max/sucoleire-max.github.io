@@ -252,7 +252,7 @@ h1.pt{font-family:var(--wide);font-weight:400;font-size:15px;letter-spacing:.14e
 /* FGX Trading Monitor · v1.0.1 · SOLO LECTURA (Drive readonly)
    Lectura de CSV al estilo FGX Strategy Library: cabecera por nombre, orden por cierre, BOM,
    identificación de estrategia por nombre o comentario, SQX con fecha en el nombre. */
-var VERSION = '1.13.9';
+var VERSION = '1.13.10';
 var CLIENT_ID = '40558411875-ga9v8q1ado8g37fd3r1abbj79p41ervh.apps.googleusercontent.com';
 var SCOPES = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file';   /* lectura + escribir SOLO el archivo de portafolios que crea la propia app */
 
@@ -400,6 +400,14 @@ function idleAlert(e) { var d = idle(e); return d > ALERT_DAYS && d <= ALERT_MAX
 /* días de CALENDARIO desde una fecha: última operación hoy = 0, ayer = 1, anteayer = 2… */
 function calDays(ts) { var n = new Date(), d = new Date(ts); return Math.max(0, Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5)); }
 function idle(e) { return e.last ? calDays(e.last) : 9999; }
+// Etiqueta «días sin operar» de cada cuenta VPS: verde hasta 9 días, ámbar desde 10, rojo desde 17 (por día de calendario)
+function lastAct(a) { var l = 0; (a.trades || []).forEach(function (t) { var c = t.close ? +t.close : 0, o = t.open ? +t.open : 0; if (c > l) l = c; if (o > l) l = o; }); return l; }
+function diasChip(a) {
+  var l = lastAct(a); if (!l) return '';
+  var d = calDays(l), dt = new Date(l), cl = d >= 17 ? 'r' : d >= 10 ? 'a' : 'g';
+  var t = d === 0 ? 'Operó hoy' : d === 1 ? '1 día sin operar' : d + ' días sin operar';
+  return chip('🕒 ' + t + ' · última ' + pad(dt.getDate()) + '/' + pad(dt.getMonth() + 1) + ' ' + pad(dt.getHours()) + ':' + pad(dt.getMinutes()), cl);
+}
 
 /* ---------- cuentas fondeadas sin operar: aviso naranja a los 20 días y rojo a los 25 (configurable) ---------- */
 var FOND_W = parseInt(ls('tm_fond_w', '')) || 20, FOND_R = parseInt(ls('tm_fond_r', '')) || 25, FOND_SKIP = ls('tm_fond_skip', '');
@@ -904,7 +912,7 @@ function vAccounts(src) {
     h += '<div class="card acx click" data-a="acc" data-k="' + enc(a.id) + '" style="--ac:' + a.color + '"><div class="row"><div style="min-width:0"><div class="sub">' + (a.number ? 'Cuenta ' + esc(a.number) : esc(a.file)) + ' · ' + a.n + ' trades</div><div class="nm">' + esc(a.name) + '</div></div>' +
       '<div style="text-align:right"><div class="lbl">Net P&amp;L</div><div class="big ' + cl(a.net) + '" style="font-size:21px">' + money(a.net) + '</div></div></div>' + eqCurve(a) +
       '<div class="grid3">' + mBoxA('Balance', a.balance ? money(a.balance, 0, true) : '—') + mBoxA('Hoy', money(d, 0), cl(d)) + mBoxA('Max DD', '-$' + fmt(a.maxdd), 'r') + '</div>' +
-      '<div class="chips">' + chip('Ret/DD ' + a.rdd.toFixed(2).replace('.', ','), 'a') + chip('WR ' + (a.wr * 100).toFixed(0) + '%') + (a._idle > ALERT_DAYS ? chip('⚠ ' + a._idle + (a._idle === 1 ? ' día' : ' días') + ' sin operar', a._idle >= 3 * ALERT_DAYS ? 'r' : 'a') : '') + fondChip(a) + (a.last && a._idle <= ALERT_DAYS && !fondInfo(a) ? chip('última op. hace ' + (a._idle === 0 ? 'hoy' : a._idle + ' d')) : '') + '</div></div>';
+      '<div class="chips">' + chip('Ret/DD ' + a.rdd.toFixed(2).replace('.', ','), 'a') + chip('WR ' + (a.wr * 100).toFixed(0) + '%') + (src === 'vps' ? diasChip(a) : (a._idle > ALERT_DAYS ? chip('⚠ ' + a._idle + (a._idle === 1 ? ' día' : ' días') + ' sin operar', a._idle >= 3 * ALERT_DAYS ? 'r' : 'a') : '')) + fondChip(a) + (src !== 'vps' && a.last && a._idle <= ALERT_DAYS && !fondInfo(a) ? chip('última op. hace ' + (a._idle === 0 ? 'hoy' : a._idle + ' d')) : '') + '</div></div>';
   });
   return h;
 }
