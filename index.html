@@ -73,6 +73,17 @@ button{font-family:inherit;color:inherit}
 .hc.hdy.r{border-color:rgba(255,93,120,.45);animation:glowr 4s ease-in-out infinite}
 .hc.hok{border-color:rgba(46,230,160,.35)}.hc.hbad{border-color:rgba(255,93,120,.55)}.hc.hwarn{border-color:rgba(255,176,46,.5)}
 
+@keyframes glowb{0%,100%{box-shadow:0 0 12px rgba(24,180,255,.12),inset 0 1px 0 rgba(255,255,255,.06)}50%{box-shadow:0 0 26px rgba(24,180,255,.38),inset 0 1px 0 rgba(255,255,255,.1)}}
+@keyframes glowa{0%,100%{box-shadow:0 0 14px rgba(255,176,46,.1)}50%{box-shadow:0 0 30px rgba(255,176,46,.34)}}
+.hc{border-color:rgba(78,161,255,.4);animation:glowb 4.2s ease-in-out infinite;transition:transform .12s}
+.hc:active{transform:scale(.97)}
+.hc::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#18b4ff,#9fe7ff,#18b4ff,transparent);background-size:220% 100%;animation:lineflow 4.5s linear infinite;opacity:.85;pointer-events:none}
+.hgrid .hc:nth-child(2n){animation-delay:-1.4s}.hgrid .hc:nth-child(3n)::after{animation-delay:-1.8s}.hgrid .hc:nth-child(2n)::after{animation-delay:-3s}
+.hc.hdy.g::after,.hc.hok::after{background:linear-gradient(90deg,transparent,#2ee6a0,#b5ffe0,#2ee6a0,transparent);background-size:220% 100%}
+.hc.hdy.r::after,.hc.hbad::after{background:linear-gradient(90deg,transparent,#ff5d78,#ffc1cc,#ff5d78,transparent);background-size:220% 100%}
+.hc.hwarn::after{background:linear-gradient(90deg,transparent,#ffb02e,#ffe0a3,#ffb02e,transparent);background-size:220% 100%}
+.hc.hok{animation:glowg 4s ease-in-out infinite}.hc.hbad{animation:glowr 3.2s ease-in-out infinite}.hc.hwarn{animation:glowa 3.6s ease-in-out infinite}
+
 
 /* ===== contenido ===== */
 .content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 24px}
@@ -268,7 +279,7 @@ h1.pt{font-family:var(--wide);font-weight:400;font-size:15px;letter-spacing:.14e
 /* FGX Trading Monitor · v1.0.1 · SOLO LECTURA (Drive readonly)
    Lectura de CSV al estilo FGX Strategy Library: cabecera por nombre, orden por cierre, BOM,
    identificación de estrategia por nombre o comentario, SQX con fecha en el nombre. */
-var VERSION = '1.14.0';
+var VERSION = '1.14.1';
 var CLIENT_ID = '40558411875-ga9v8q1ado8g37fd3r1abbj79p41ervh.apps.googleusercontent.com';
 var SCOPES = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file';   /* lectura + escribir SOLO el archivo de portafolios que crea la propia app */
 
