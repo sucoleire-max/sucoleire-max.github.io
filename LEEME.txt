@@ -1,6 +1,9 @@
-FGX Trading Monitor v1.14.1 (app móvil)
+FGX Trading Monitor v1.14.2 (app móvil)
 
-NOVEDADES v1.14.1
+NOVEDADES v1.14.2
+- Inicio: la luz de las tarjetas es ahora la misma, suave, que la de las tarjetas del resto de la app (línea fina que recorre el borde y brillo en la esquina que respira). Sustituye index.html y sw.js (caché fgx-tm-v33).
+
+(anterior) NOVEDADES v1.14.1
 - Pantalla de inicio: las tarjetas tienen ahora iluminación (brillo azul que respira y línea de luz que recorre el borde; verde, ámbar o rojo según el estado). Sustituye index.html y sw.js (caché fgx-tm-v32).
 
 (anterior) NOVEDADES v1.14.0

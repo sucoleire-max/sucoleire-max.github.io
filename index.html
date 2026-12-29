@@ -63,7 +63,6 @@ button{font-family:inherit;color:inherit}
 .hline{position:absolute;left:14%;right:14%;bottom:8px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#18b4ff,#8fe6ff,#18b4ff,transparent);background-size:200% 100%;animation:lineflow 3.5s linear infinite;box-shadow:0 0 14px 2px rgba(24,180,255,.65)}
 .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hc{position:relative;border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(14,26,46,.92),rgba(6,12,24,.88));padding:14px;overflow:hidden;min-width:0;cursor:pointer}
-.hc::before{content:"";position:absolute;inset:0 0 auto 0;height:60px;background:radial-gradient(120% 100% at 0% 0%,rgba(24,180,255,.2),transparent 72%);pointer-events:none}
 .hc.wide{grid-column:1/3}
 .hk{font-family:var(--mono);font-size:9px;letter-spacing:.13em;color:var(--dim);text-transform:uppercase;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hv{font-family:var(--mono);font-weight:700;font-size:20px;margin:5px 0 3px;white-space:nowrap;position:relative;color:#fff}
@@ -73,16 +72,16 @@ button{font-family:inherit;color:inherit}
 .hc.hdy.r{border-color:rgba(255,93,120,.45);animation:glowr 4s ease-in-out infinite}
 .hc.hok{border-color:rgba(46,230,160,.35)}.hc.hbad{border-color:rgba(255,93,120,.55)}.hc.hwarn{border-color:rgba(255,176,46,.5)}
 
-@keyframes glowb{0%,100%{box-shadow:0 0 12px rgba(24,180,255,.12),inset 0 1px 0 rgba(255,255,255,.06)}50%{box-shadow:0 0 26px rgba(24,180,255,.38),inset 0 1px 0 rgba(255,255,255,.1)}}
-@keyframes glowa{0%,100%{box-shadow:0 0 14px rgba(255,176,46,.1)}50%{box-shadow:0 0 30px rgba(255,176,46,.34)}}
-.hc{border-color:rgba(78,161,255,.4);animation:glowb 4.2s ease-in-out infinite;transition:transform .12s}
+.hc{border-color:var(--line);animation:none;transition:transform .12s,border-color .2s;--ac:#18b4ff}
 .hc:active{transform:scale(.97)}
-.hc::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#18b4ff,#9fe7ff,#18b4ff,transparent);background-size:220% 100%;animation:lineflow 4.5s linear infinite;opacity:.85;pointer-events:none}
-.hgrid .hc:nth-child(2n){animation-delay:-1.4s}.hgrid .hc:nth-child(3n)::after{animation-delay:-1.8s}.hgrid .hc:nth-child(2n)::after{animation-delay:-3s}
-.hc.hdy.g::after,.hc.hok::after{background:linear-gradient(90deg,transparent,#2ee6a0,#b5ffe0,#2ee6a0,transparent);background-size:220% 100%}
-.hc.hdy.r::after,.hc.hbad::after{background:linear-gradient(90deg,transparent,#ff5d78,#ffc1cc,#ff5d78,transparent);background-size:220% 100%}
-.hc.hwarn::after{background:linear-gradient(90deg,transparent,#ffb02e,#ffe0a3,#ffb02e,transparent);background-size:220% 100%}
-.hc.hok{animation:glowg 4s ease-in-out infinite}.hc.hbad{animation:glowr 3.2s ease-in-out infinite}.hc.hwarn{animation:glowa 3.6s ease-in-out infinite}
+.hc::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,var(--ac),transparent);background-size:60% 100%;background-repeat:no-repeat;animation:lineflow 5s linear infinite;pointer-events:none;border-radius:0}
+.hc::after{content:"";position:absolute;top:-40px;right:-40px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--ac) 28%,transparent),transparent 70%);animation:breathe 6s ease-in-out infinite;pointer-events:none}
+.hgrid .hc:nth-child(2n)::after{animation-delay:-2s}.hgrid .hc:nth-child(3n)::after{animation-delay:-4s}
+.hgrid .hc:nth-child(2n)::before{animation-delay:-2.5s}
+.hc>*{position:relative;z-index:1}
+.hc.hdy.g,.hc.hok{--ac:#2ee6a0;border-color:rgba(46,230,160,.3);animation:none}
+.hc.hdy.r,.hc.hbad{--ac:#ff5d78;border-color:rgba(255,93,120,.35);animation:none}
+.hc.hwarn{--ac:#ffb02e;border-color:rgba(255,176,46,.35);animation:none}
 
 
 /* ===== contenido ===== */
@@ -279,7 +278,7 @@ h1.pt{font-family:var(--wide);font-weight:400;font-size:15px;letter-spacing:.14e
 /* FGX Trading Monitor · v1.0.1 · SOLO LECTURA (Drive readonly)
    Lectura de CSV al estilo FGX Strategy Library: cabecera por nombre, orden por cierre, BOM,
    identificación de estrategia por nombre o comentario, SQX con fecha en el nombre. */
-var VERSION = '1.14.1';
+var VERSION = '1.14.2';
 var CLIENT_ID = '40558411875-ga9v8q1ado8g37fd3r1abbj79p41ervh.apps.googleusercontent.com';
 var SCOPES = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file';   /* lectura + escribir SOLO el archivo de portafolios que crea la propia app */
 
