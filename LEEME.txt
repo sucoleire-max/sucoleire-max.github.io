@@ -1,6 +1,9 @@
-FGX Trading Monitor v1.15.0 (app móvil)
+FGX Trading Monitor v1.15.1 (app móvil)
 
-NOVEDADES v1.15.0
+NOVEDADES v1.15.1
+- Inicio · Fondeadas: el texto se lee entero (ya no se corta con «...»). Sustituye index.html y sw.js (caché fgx-tm-v35).
+
+(anterior) NOVEDADES v1.15.0
 - Inicio · Copiador: ahora muestra también las operaciones abiertas ahora.
 - Inicio · Librería: muestra las estrategias de MT4 y de MT5 (cuenta los CSV de las carpetas CSV SQX HISTORICOS y CSV SQX HISTORICOS MT5; la de MT5 la busca sola por nombre en tu Drive).
 - Sustituye index.html y sw.js (caché fgx-tm-v34).

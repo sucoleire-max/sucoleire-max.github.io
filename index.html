@@ -67,7 +67,7 @@ button{font-family:inherit;color:inherit}
 .hk{font-family:var(--mono);font-size:9px;letter-spacing:.13em;color:var(--dim);text-transform:uppercase;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hv{font-family:var(--mono);font-weight:700;font-size:20px;margin:5px 0 3px;white-space:nowrap;position:relative;color:#fff}
 .hv.g{color:var(--green)}.hv.r{color:var(--red)}.hv.am{color:#ffb02e}
-.hs{font-size:10.5px;color:var(--dim);position:relative;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hs{font-size:10.5px;color:var(--dim);position:relative;white-space:normal;line-height:1.35}
 .hc.hdy.g{border-color:rgba(46,230,160,.4);animation:glowg 4s ease-in-out infinite}
 .hc.hdy.r{border-color:rgba(255,93,120,.45);animation:glowr 4s ease-in-out infinite}
 .hc.hok{border-color:rgba(46,230,160,.35)}.hc.hbad{border-color:rgba(255,93,120,.55)}.hc.hwarn{border-color:rgba(255,176,46,.5)}
@@ -280,7 +280,7 @@ h1.pt{font-family:var(--wide);font-weight:400;font-size:15px;letter-spacing:.14e
 /* FGX Trading Monitor · v1.0.1 · SOLO LECTURA (Drive readonly)
    Lectura de CSV al estilo FGX Strategy Library: cabecera por nombre, orden por cierre, BOM,
    identificación de estrategia por nombre o comentario, SQX con fecha en el nombre. */
-var VERSION = '1.15.0';
+var VERSION = '1.15.1';
 var CLIENT_ID = '40558411875-ga9v8q1ado8g37fd3r1abbj79p41ervh.apps.googleusercontent.com';
 var SCOPES = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file';   /* lectura + escribir SOLO el archivo de portafolios que crea la propia app */
 
@@ -1919,7 +1919,7 @@ function vInicio() {
   var fl = fondList(D.vps), bad = fl.filter(function (x) { return x.f.lvl > 0; }), red = bad.some(function (x) { return x.f.lvl === 2; }), fv, fs, fc = '', fx = '';
   if (!fl.length) { fv = '—'; fs = 'sin cuentas que vigilar'; }
   else if (bad.length) { fv = bad.length + (bad.length === 1 ? ' aviso' : ' avisos'); fs = bad.slice(0, 2).map(function (x) { return esc(x.a.name) + ' · ' + x.f.days + 'd'; }).join(' · ') + (bad.length > 2 ? ' …' : ''); fc = red ? 'r' : 'am'; fx = red ? 'hbad' : 'hwarn'; }
-  else { fv = '✔ Al día'; fs = fl.length + ' vigiladas · la más parada ' + fl[0].f.days + ' d'; fc = 'g'; fx = 'hok'; }
+  else { fv = '✔ Al día'; fs = fl.length + ' vigiladas<br>la más parada ' + fl[0].f.days + ' d'; fc = 'g'; fx = 'hok'; }
   h += hTile('Fondeadas', fv, fs, fc, fx, ['cuentas']);
   var n4 = Object.keys(D.sqx).length, n5 = D.sqx5n;
   h += '<div class="hc" data-a="hgo" data-k="' + enc(['lib']) + '"><div class="hk">Librería</div><div class="hlib"><div><div class="hv">' + n4 + '</div><div class="hs">MT4</div></div>' + (n5 == null ? '' : '<div><div class="hv">' + n5 + '</div><div class="hs">MT5</div></div>') + '</div><div class="hs">' + (n4 + (n5 || 0)) + ' estrategias en total</div></div>';
