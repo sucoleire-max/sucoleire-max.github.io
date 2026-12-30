@@ -79,6 +79,8 @@ button{font-family:inherit;color:inherit}
 .hgrid .hc:nth-child(2n)::after{animation-delay:-2s}.hgrid .hc:nth-child(3n)::after{animation-delay:-4s}
 .hgrid .hc:nth-child(2n)::before{animation-delay:-2.5s}
 .hc>*{position:relative;z-index:1}
+.hlib{display:flex;gap:22px;align-items:flex-end;margin:5px 0 3px;position:relative}.hlib .hv{margin:0;font-size:22px}.hlib .hs{font-size:9.5px;letter-spacing:.1em}
+.hcop{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;position:relative}.hopen{text-align:right}.hopen .hv{font-size:26px;margin:5px 0 3px}
 .hc.hdy.g,.hc.hok{--ac:#2ee6a0;border-color:rgba(46,230,160,.3);animation:none}
 .hc.hdy.r,.hc.hbad{--ac:#ff5d78;border-color:rgba(255,93,120,.35);animation:none}
 .hc.hwarn{--ac:#ffb02e;border-color:rgba(255,176,46,.35);animation:none}
@@ -278,7 +280,7 @@ h1.pt{font-family:var(--wide);font-weight:400;font-size:15px;letter-spacing:.14e
 /* FGX Trading Monitor · v1.0.1 · SOLO LECTURA (Drive readonly)
    Lectura de CSV al estilo FGX Strategy Library: cabecera por nombre, orden por cierre, BOM,
    identificación de estrategia por nombre o comentario, SQX con fecha en el nombre. */
-var VERSION = '1.14.2';
+var VERSION = '1.15.0';
 var CLIENT_ID = '40558411875-ga9v8q1ado8g37fd3r1abbj79p41ervh.apps.googleusercontent.com';
 var SCOPES = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file';   /* lectura + escribir SOLO el archivo de portafolios que crea la propia app */
 
@@ -623,6 +625,22 @@ async function findDemo5(co) {
   } catch (e) { if (e.auth) throw e; }
   return '';
 }
+/* carpeta «CSV SQX HISTORICOS MT5»: la busco por nombre y solo cuento sus estrategias (para la tarjeta Librería de Inicio) */
+async function countSqx5(co) {
+  try {
+    var id = await kvGet('sqx5id');
+    if (!id && !co) {
+      var q = encodeURIComponent("name='CSV SQX HISTORICOS MT5' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+      var r = await dget('https://www.googleapis.com/drive/v3/files?q=' + q + '&fields=files(id,name)&supportsAllDrives=true&includeItemsFromAllDrives=true');
+      var j = await r.json(), f = (j.files || [])[0];
+      if (f) { id = f.id; kvSet('sqx5id', id); }
+    }
+    if (!id) return null;
+    var ids = {};
+    (await listFolder(id, co)).forEach(function (f) { if (/\.csv$/i.test(f.name)) { var k = sqxIdFromName(f.name); if (k) ids[k] = 1; } });
+    return Object.keys(ids).length;
+  } catch (e) { if (e && e.auth) throw e; return null; }
+}
 async function findLibRoot() {
   if (F.lib) return F.lib;
   var c = await kvGet('libroot'); if (c) return c;
@@ -726,6 +744,7 @@ async function loadAll(co) {
     r[1] = r[1].concat(r[3]); r[1].forEach(function (a, i) { a.color = COLORS[i % COLORS.length]; });   /* D.demo = demos MT4 + MT5 (cada cuenta lleva a.plat) */
     D.vps = r[0]; D.demo = r[1]; D.sqx = r[2]; D.lib = await libP; D.lib.imgs = D.lib.imgs || {}; D.lib.snaps = D.lib.snaps || {}; await loadLibPorts(co);
     D.cop = await loadCop(co);
+    D.sqx5n = await countSqx5(co);
     D.vps.concat(D.demo).forEach(function (a) { buildEAs(a, D.sqx); });
     D.updated = new Date(); D.fromCache = !!co;
     if (!co) pfPull().then(function () { if (S.tab === 'port' && !S.stack.length) render(); }).catch(function () {});
@@ -1902,16 +1921,16 @@ function vInicio() {
   else if (bad.length) { fv = bad.length + (bad.length === 1 ? ' aviso' : ' avisos'); fs = bad.slice(0, 2).map(function (x) { return esc(x.a.name) + ' · ' + x.f.days + 'd'; }).join(' · ') + (bad.length > 2 ? ' …' : ''); fc = red ? 'r' : 'am'; fx = red ? 'hbad' : 'hwarn'; }
   else { fv = '✔ Al día'; fs = fl.length + ' vigiladas · la más parada ' + fl[0].f.days + ' d'; fc = 'g'; fx = 'hok'; }
   h += hTile('Fondeadas', fv, fs, fc, fx, ['cuentas']);
-  var nl = Object.keys(D.lib.meta).filter(function (id) { return D.sqx[id]; }).length;
-  h += hTile('Librería', nl, 'estrategias guardadas', '', '', ['lib']);
+  var n4 = Object.keys(D.sqx).length, n5 = D.sqx5n;
+  h += '<div class="hc" data-a="hgo" data-k="' + enc(['lib']) + '"><div class="hk">Librería</div><div class="hlib"><div><div class="hv">' + n4 + '</div><div class="hs">MT4</div></div>' + (n5 == null ? '' : '<div><div class="hv">' + n5 + '</div><div class="hs">MT5</div></div>') + '</div><div class="hs">' + (n4 + (n5 || 0)) + ' estrategias en total</div></div>';
   // Copiador: estado de madres y receptores
-  var cv = '—', cs = 'sin datos', cc = '', cx = '';
+  var cv = '—', cs = 'sin datos', cc = '', cx = '', nOpen = null;
   try {
     var c = D.cop;
     if (c && (c.files || (c.ops && c.ops.length) || (c.ev && c.ev.length))) {
       var sv = S.copCh; S.copCh = '';
       try {
-        var rs = copRecvs(), chs = copChannels(), er = 0, wa = 0;
+        var rs = copRecvs(), chs = copChannels(), er = 0, wa = 0; nOpen = copOpenAll().length;
         rs.forEach(function (r) { var st = copRxStatus(r); if (st[0] === 'er') er++; else if (st[0] === 'wa') wa++; });
         cs = chs.length + (chs.length === 1 ? ' madre' : ' madres') + ' · ' + rs.length + (rs.length === 1 ? ' receptor' : ' receptores');
         if (er) { cv = er + ' con fallo'; cc = 'r'; cx = 'hbad'; }
@@ -1920,7 +1939,7 @@ function vInicio() {
       } finally { S.copCh = sv; }
     }
   } catch (e) { console.error(e); }
-  h += hTile('Copiador', cv, cs, cc, cx, ['cop'], true);
+  h += '<div class="hc wide' + (cx ? ' ' + cx : '') + '" data-a="hgo" data-k="' + enc(['cop']) + '"><div class="hk">Copiador</div><div class="hcop"><div style="min-width:0"><div class="hv ' + cc + '">' + cv + '</div><div class="hs">' + cs + '</div></div>' + (nOpen == null ? '' : '<div class="hopen"><div class="hv">' + nOpen + '</div><div class="hs">' + (nOpen === 1 ? 'operación abierta' : 'operaciones abiertas') + '</div></div>') + '</div></div>';
   return h + '</div>';
 }
 function vMas() {
